@@ -67,6 +67,8 @@ class BookstallTests(unittest.TestCase):
 
     def test_setup_rejects_short_password_before_creating_tables(self):
         client = app.test_client()
+        with app.app_context():
+            tables_before = inspect(db.engine).get_table_names()
         with patch.dict(os.environ, {
             "SETUP_TOKEN": "test-setup-token",
             "INITIAL_ADMIN_PASSWORD": "too-short",
@@ -75,7 +77,7 @@ class BookstallTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
         with app.app_context():
-            self.assertEqual(inspect(db.engine).get_table_names(), [])
+            self.assertEqual(inspect(db.engine).get_table_names(), tables_before)
 
     def test_registration_recovers_after_duplicate_username(self):
         with app.app_context():
