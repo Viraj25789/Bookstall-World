@@ -81,14 +81,14 @@ The setup endpoint does not return database exception details or default credent
 | `SECRET_KEY` | Flask session signing secret; required for stable deployed sessions |
 | `INITIAL_ADMIN_PASSWORD` | Password used when creating the first `admin` account; minimum 12 characters |
 | `SETUP_TOKEN` | Protects the one-time deployment setup endpoint |
-| `POSTGRES_URL_NON_POOLING` | Preferred direct PostgreSQL connection URL |
-| `POSTGRES_URL` | PostgreSQL fallback connection URL |
+| `POSTGRES_URL_NON_POOLING` or `DATABASE_URL_UNPOOLED` | Preferred direct/unpooled PostgreSQL connection URL |
+| `POSTGRES_URL` or `DATABASE_URL` | PostgreSQL fallback connection URL |
 | `SESSION_COOKIE_SECURE` | Set to `true` for HTTPS deployments |
 | `FLASK_DEBUG` | Set to `true` only for local debugging |
 
 ### Current Vercel database note
 
-Vercel Postgres is no longer offered as a new first-party product. For a new deployment, connect a PostgreSQL provider through the Vercel Marketplace and make sure it supplies a direct connection URL through `POSTGRES_URL_NON_POOLING` (preferred) or `POSTGRES_URL`. Confirm the provider's current connection-string format and SSL requirements before deploying. The existing `vercel.json` and setup endpoint are included, but a successful deployment and database initialization have not yet been verified.
+Vercel Postgres is no longer offered as a new first-party product. For a new deployment, connect a PostgreSQL provider through the Vercel Marketplace and make sure it supplies a direct connection URL through `POSTGRES_URL_NON_POOLING` or `DATABASE_URL_UNPOOLED` (preferred). The app also accepts `POSTGRES_URL` or `DATABASE_URL` as fallbacks. Standard `postgres://` and `postgresql://` prefixes are converted for SQLAlchemy. Confirm the provider's current connection-string format and SSL requirements before deploying. The existing `vercel.json` and setup endpoint are included, but a successful deployment and database initialization have not yet been verified.
 
 ## Project structure
 
