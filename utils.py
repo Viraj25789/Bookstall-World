@@ -144,11 +144,20 @@ def build_recommendations(user_id=None):
     return {k: v[:6] if isinstance(v, list) else v for k, v in res.items()}
 
 def setup_store(admin_password):
-    """Create the initial administrator using a password supplied by the operator."""
-    if User.query.first():
-        return
+    """Create the initial administrator or rotate the existing admin password."""
     if not admin_password or len(admin_password) < 12:
         raise ValueError("Initial admin password must contain at least 12 characters.")
+
+    admin = User.query.filter_by(username='admin', role='admin').first()
+    if admin:
+        admin.password = generate_password_hash(admin_password)
+        db.session.commit()
+        print("Administrator password updated from the protected setup operation.")
+        return
+
+    if User.query.first():
+        return
+
     db.session.add(User(
         username='admin',
         password=generate_password_hash(admin_password),
