@@ -10,6 +10,18 @@ from collections import defaultdict
 
 app = Flask(__name__)
 
+
+def _get_database_url(environ=None):
+    """Return a configured PostgreSQL URL, preferring direct/unpooled URLs."""
+    source = os.environ if environ is None else environ
+    return (
+        source.get('POSTGRES_URL_NON_POOLING')
+        or source.get('DATABASE_URL_UNPOOLED')
+        or source.get('POSTGRES_URL')
+        or source.get('DATABASE_URL')
+        or ''
+    )
+
 # ── Security ──────────────────────────────────────────────────────────────────
 # Always provide SECRET_KEY in deployment. The random fallback is for local use
 # only and intentionally invalidates sessions when the process restarts.
@@ -25,11 +37,7 @@ app.config.update(
 #   POSTGRES_URL              → pooled via pgbouncer  (bad for SQLAlchemy)
 #   POSTGRES_URL_NON_POOLING  → direct to Neon        (correct for SQLAlchemy)
 # We prefer NON_POOLING; fall back to regular URL if only that is present.
-_db_url = (
-    os.environ.get('POSTGRES_URL_NON_POOLING') or
-    os.environ.get('POSTGRES_URL') or
-    ''
-)
+_db_url = _get_database_url()
 
 # Fix scheme: Vercel gives postgres:// but SQLAlchemy needs postgresql+psycopg2://
 for _old, _new in [
@@ -72,7 +80,7 @@ def setup():
     token = os.environ.get('SETUP_TOKEN', '')
     if not token or request.args.get('token') != token:
         return 'Forbidden — wrong or missing token.', 403
-    db_url = os.environ.get('POSTGRES_URL_NON_POOLING') or os.environ.get('POSTGRES_URL')
+    db_url = _get_database_url()
     if not db_url:
         return ('❌ POSTGRES_URL not set. Go to Vercel dashboard → Storage → Create Database → Postgres, then redeploy.'), 500
     try:
