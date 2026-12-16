@@ -2,13 +2,24 @@ import unittest
 
 from werkzeug.security import check_password_hash
 
-from app import app
+from app import app, _get_database_url
 from extensions import db
 from models import CartItem, Product, User
 from utils import setup_store
 
 
 class BookstallTests(unittest.TestCase):
+    def test_database_url_prefers_direct_connection_variables(self):
+        configured = {
+            'POSTGRES_URL': 'postgres://pooled',
+            'DATABASE_URL_UNPOOLED': 'postgres://direct',
+        }
+        self.assertEqual(_get_database_url(configured), 'postgres://direct')
+
+    def test_database_url_supports_common_provider_variable(self):
+        configured = {'DATABASE_URL': 'postgresql://provider'}
+        self.assertEqual(_get_database_url(configured), 'postgresql://provider')
+
     @classmethod
     def setUpClass(cls):
         app.config.update(
