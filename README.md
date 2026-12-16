@@ -64,6 +64,35 @@ python app.py
 
 Open http://127.0.0.1:5000. For local development, the app uses a SQLite database configured by Flask-SQLAlchemy. The first run creates the tables and an administrator account named `admin`; the password is the value of `INITIAL_ADMIN_PASSWORD`.
 
+## Deploying to Render with PostgreSQL
+
+A Render Free web service has been created for this repository. Its initial build and Gunicorn startup have been checked, but the public homepage is not ready until the PostgreSQL connection and one-time setup are completed.
+
+Render service: https://dashboard.render.com/web/srv-dch9grlg1s2s73bpf480
+
+Configure the service with:
+
+- Runtime: Python
+- Python version: `3.11.11`
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn --bind 0.0.0.0:$PORT app:app`
+- Health check path: `/` (the homepage requires the database tables to exist)
+
+Add these environment variables in the Render dashboard. Keep all secret values private:
+
+| Variable | Value |
+|---|---|
+| `PYTHON_VERSION` | `3.11.11` |
+| `POSTGRES_URL` | Connection string for the Bookstall PostgreSQL database |
+| `SECRET_KEY` | A long, random, private session-signing secret |
+| `SETUP_TOKEN` | A separate, random, one-time setup token |
+| `INITIAL_ADMIN_PASSWORD` | A strong administrator password (at least 12 characters) |
+| `SESSION_COOKIE_SECURE` | `true` |
+
+After saving the variables and waiting for the new deployment to finish, open `/setup?token=YOUR_SETUP_TOKEN` once. Continue only after it returns HTTP 200. This creates the database tables and the initial `admin` account. Keep the setup token private and remove it from the service environment after initialization.
+
+The current Render deployment is not marked live until the database setup and customer/admin workflows have been verified.
+
 ## Deploying to Vercel with PostgreSQL
 
 1. Create a PostgreSQL database and connect it to the Vercel project.
