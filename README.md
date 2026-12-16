@@ -86,6 +86,10 @@ The setup endpoint does not return database exception details or default credent
 | `SESSION_COOKIE_SECURE` | Set to `true` for HTTPS deployments |
 | `FLASK_DEBUG` | Set to `true` only for local debugging |
 
+### Current Vercel database note
+
+Vercel Postgres is no longer offered as a new first-party product. For a new deployment, connect a PostgreSQL provider through the Vercel Marketplace and make sure it supplies a direct connection URL through `POSTGRES_URL_NON_POOLING` (preferred) or `POSTGRES_URL`. Confirm the provider's current connection-string format and SSL requirements before deploying. The existing `vercel.json` and setup endpoint are included, but a successful deployment and database initialization have not yet been verified.
+
 ## Project structure
 
 ```text
