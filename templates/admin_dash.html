@@ -12,6 +12,7 @@
             </div>
             <div class="card-body">
                 <form method="POST" action="/add_product">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <input type="text" name="name" class="form-control bg-light border-0 rounded-4 px-3 py-2 shadow-sm" placeholder="Product Name" required>
                     </div>
@@ -68,6 +69,7 @@
                             <td class="pe-4 text-end">
                                 <a href="/edit_product/{{ p.id }}" class="btn btn-sm btn-light text-primary rounded-circle shadow-sm me-1"><i class="bi bi-pencil-fill"></i></a>
                                 <form action="/delete_product/{{ p.id }}" method="POST" class="d-inline" onsubmit="return confirm('Delete {{ p.name }} forever?');">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-sm btn-light text-danger rounded-circle shadow-sm"><i class="bi bi-trash3-fill"></i></button>
                                 </form>
                             </td>
