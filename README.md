@@ -96,10 +96,22 @@ Bookstall-World/
 ├── utils.py
 ├── requirements.txt
 ├── vercel.json
+├── tests/                # Automated tests (uses an in-memory database)
+├── .github/workflows/    # GitHub Actions test workflow
 ├── others/
 ├── static/
 └── templates/
 ```
+
+## Automated tests
+
+Run the test suite from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The test suite uses an in-memory SQLite database so running tests does not clear or modify your local bookstore database.
 
 ## Current limitations and security notes
 
