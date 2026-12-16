@@ -26,6 +26,7 @@
                         <td class="text-muted fw-medium">₹{{ item.product.price }}</td>
                         <td>
                             <form method="POST" action="/update_cart/{{ item.id }}" class="d-flex align-items-center" style="max-width: 120px;">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                 <input type="number" name="quantity" class="form-control form-control-sm me-2 text-center rounded-pill bg-light border-0 fw-bold" value="{{ item.quantity }}" min="1" max="{{ item.product.stock_quantity }}">
                                 <button type="submit" class="btn btn-sm btn-light text-primary rounded-circle shadow-sm"><i class="bi bi-check-lg"></i></button>
                             </form>
@@ -33,6 +34,7 @@
                         <td class="fw-bold text-gradient fs-5">₹{{ item.product.price * item.quantity }}</td>
                         <td class="pe-4 text-end">
                             <form method="POST" action="/remove_from_cart/{{ item.id }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn btn-sm btn-light text-danger rounded-circle shadow-sm"><i class="bi bi-trash-fill"></i></button>
                             </form>
                         </td>
@@ -89,6 +91,7 @@
         </div>
         <div class="p-4 text-end border-top">
             <form method="POST" action="/checkout">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-magic btn-lg px-5 shadow-sm fs-5">Secure Checkout 💳</button>
             </form>
         </div>
