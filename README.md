@@ -68,7 +68,7 @@ Open http://127.0.0.1:5000. For local development, the app uses a SQLite databas
 
 A Render Free web service has been created for this repository. Its initial build and Gunicorn startup have been checked, but the public homepage is not ready until the PostgreSQL connection and one-time setup are completed.
 
-Render service: https://dashboard.render.com/web/srv-dch9grlg1s2s73bpf480
+Render service: https://dashboard.render.com/web/srv-dchc27vlot8c73ak0eq0
 
 Configure the service with:
 
