@@ -90,6 +90,7 @@
                 <div class="mt-auto">
                     <p class="text-muted small fw-medium mb-3">📦 {{ p.stock_quantity }} left in stock</p>
                     <form method="POST" action="/add_to_cart/{{ p.id }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                         <div class="d-flex gap-2">
                             <input type="number" name="quantity" class="form-control text-center rounded-pill bg-light border-0 fw-bold" value="1" min="1" max="{{ p.stock_quantity }}" style="width:70px;" required>
                             {% if p.stock_quantity > 0 %}
