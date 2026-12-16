@@ -45,7 +45,10 @@
                             <a href="/admin" class="btn btn-magic me-lg-3 mb-2 mb-lg-0">Inventory</a>
                         {% endif %}
                         
-                        <a href="/logout" class="btn btn-outline-danger border-0 fw-bold">Logout</a>
+                        <form method="POST" action="/logout" class="d-inline">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-danger border-0 fw-bold">Logout</button>
+                        </form>
                     {% else %}
                         <a href="/login" class="btn btn-light text-dark me-lg-2 mb-2 mb-lg-0 shadow-sm">Login</a>
                         <a href="/register" class="btn btn-magic">Register ✨</a>
