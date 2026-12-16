@@ -95,11 +95,11 @@ def protect_state_changing_requests():
 @app.route('/setup')
 def setup():
     token = os.environ.get('SETUP_TOKEN', '')
-    if not token or request.args.get('token') != token:
+    if not token or not secrets.compare_digest(request.args.get('token', ''), token):
         return 'Forbidden — wrong or missing token.', 403
     db_url = _get_database_url()
     if not db_url:
-        return ('❌ POSTGRES_URL not set. Go to Vercel dashboard → Storage → Create Database → Postgres, then redeploy.'), 500
+        return ('PostgreSQL is not configured. Connect a PostgreSQL provider and set POSTGRES_URL_NON_POOLING (or POSTGRES_URL) in the deployment environment.'), 500
     admin_password = os.environ.get('INITIAL_ADMIN_PASSWORD')
     if not admin_password or len(admin_password) < 12:
         return 'Set INITIAL_ADMIN_PASSWORD to a value of at least 12 characters, then retry setup.', 400
