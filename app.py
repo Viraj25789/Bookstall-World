@@ -32,11 +32,9 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.environ.get('SESSION_COOKIE_SECURE', 'false').lower() == 'true'
 )
 
-# ── Database (Vercel Postgres — free, inside Vercel dashboard) ────────────────
-# Vercel Postgres exposes two URLs:
-#   POSTGRES_URL              → pooled via pgbouncer  (bad for SQLAlchemy)
-#   POSTGRES_URL_NON_POOLING  → direct to Neon        (correct for SQLAlchemy)
-# We prefer NON_POOLING; fall back to regular URL if only that is present.
+# ── Database (external PostgreSQL in deployment; SQLite locally) ─────────────
+# Prefer direct/unpooled provider URLs for SQLAlchemy. Common variable names
+# from hosted PostgreSQL providers are supported; see README for the list.
 _db_url = _get_database_url()
 
 # Fix scheme: Vercel gives postgres:// but SQLAlchemy needs postgresql+psycopg2://
