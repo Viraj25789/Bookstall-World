@@ -1,4 +1,5 @@
 import os
+import re
 import unittest
 from unittest.mock import patch
 
@@ -12,6 +13,14 @@ from utils import setup_store
 
 
 class BookstallTests(unittest.TestCase):
+    @staticmethod
+    def csrf_token(client):
+        response = client.get('/login')
+        match = re.search(rb'name="_csrf_token" value="([^"]+)"', response.data)
+        if not match:
+            raise AssertionError("CSRF token was not rendered in the login form")
+        return match.group(1).decode()
+
     def test_database_url_prefers_direct_connection_variables(self):
         configured = {
             'POSTGRES_URL': 'postgres://pooled',
@@ -74,19 +83,27 @@ class BookstallTests(unittest.TestCase):
             db.session.commit()
 
         client = app.test_client()
+        token = self.csrf_token(client)
         duplicate = client.post("/register", data={
-            "username": "taken", "password": "first-password"
+            "_csrf_token": token, "username": "taken", "password": "first-password"
         })
         self.assertEqual(duplicate.status_code, 200)
 
         valid = client.post("/register", data={
-            "username": "new-customer", "password": "second-password"
+            "_csrf_token": token, "username": "new-customer", "password": "second-password"
         })
         self.assertEqual(valid.status_code, 302)
         self.assertEqual(valid.headers["Location"], "/login")
 
         with app.app_context():
             self.assertIsNotNone(User.query.filter_by(username="new-customer").first())
+
+    def test_post_without_csrf_token_is_rejected(self):
+        response = app.test_client().post('/register', data={
+            "username": "blocked", "password": "some-password"
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"CSRF token", response.data)
 
     def test_customer_cannot_remove_another_users_cart_item(self):
         with app.app_context():
@@ -104,7 +121,8 @@ class BookstallTests(unittest.TestCase):
         client = app.test_client()
         with client.session_transaction() as session:
             session.update(user_id=other_id, username="other", role="customer")
-        response = client.post(f"/remove_from_cart/{cart_item_id}")
+        token = self.csrf_token(client)
+        response = client.post(f"/remove_from_cart/{cart_item_id}", data={"_csrf_token": token})
         self.assertEqual(response.status_code, 404)
 
         with app.app_context():
