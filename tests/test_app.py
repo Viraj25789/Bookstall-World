@@ -1,5 +1,8 @@
+import os
 import unittest
+from unittest.mock import patch
 
+from sqlalchemy import inspect
 from werkzeug.security import check_password_hash
 
 from app import app, _get_database_url
@@ -52,6 +55,38 @@ class BookstallTests(unittest.TestCase):
         with app.app_context():
             with self.assertRaises(ValueError):
                 setup_store("short")
+
+    def test_setup_rejects_short_password_before_creating_tables(self):
+        client = app.test_client()
+        with patch.dict(os.environ, {
+            "SETUP_TOKEN": "test-setup-token",
+            "INITIAL_ADMIN_PASSWORD": "too-short",
+        }), patch("app._get_database_url", return_value="postgresql://configured"):
+            response = client.get("/setup?token=test-setup-token")
+
+        self.assertEqual(response.status_code, 400)
+        with app.app_context():
+            self.assertEqual(inspect(db.engine).get_table_names(), [])
+
+    def test_registration_recovers_after_duplicate_username(self):
+        with app.app_context():
+            db.session.add(User(username="taken", password="hash", role="customer"))
+            db.session.commit()
+
+        client = app.test_client()
+        duplicate = client.post("/register", data={
+            "username": "taken", "password": "first-password"
+        })
+        self.assertEqual(duplicate.status_code, 200)
+
+        valid = client.post("/register", data={
+            "username": "new-customer", "password": "second-password"
+        })
+        self.assertEqual(valid.status_code, 302)
+        self.assertEqual(valid.headers["Location"], "/login")
+
+        with app.app_context():
+            self.assertIsNotNone(User.query.filter_by(username="new-customer").first())
 
     def test_customer_cannot_remove_another_users_cart_item(self):
         with app.app_context():
