@@ -1,5 +1,7 @@
 # Bookstall World
 
+![Bookstall World tests](https://github.com/Viraj25789/Bookstall-World/actions/workflows/bookstall-world-tests.yml/badge.svg)
+
 Bookstall World is a Flask + SQLAlchemy bookstore application with customer shopping flows, inventory management, order history, and a small order-based recommendation/analytics engine.
 
 ## Features
