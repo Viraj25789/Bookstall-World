@@ -1,4 +1,5 @@
 import os
+import secrets
 from flask import Flask, render_template, request, redirect, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 from extensions import db
@@ -70,6 +71,24 @@ else:
 db.init_app(app)
 
 
+# ── CSRF protection ──────────────────────────────────────────────────────────
+def _csrf_token():
+    """Return a session-bound token used by every state-changing form."""
+    if '_csrf_token' not in session:
+        session['_csrf_token'] = secrets.token_urlsafe(32)
+    return session['_csrf_token']
+
+
+@app.before_request
+def protect_state_changing_requests():
+    if request.method == 'POST':
+        expected = session.get('_csrf_token', '')
+        supplied = request.form.get('_csrf_token', '')
+        if not expected or not supplied or not secrets.compare_digest(expected, supplied):
+            return 'Invalid or missing CSRF token.', 400
+
+
+
 # ── One-time DB init ──────────────────────────────────────────────────────────
 # Vercel has no startup hook, so visit /setup?token=YOUR_SETUP_TOKEN once
 # right after your first deploy to create tables + default admin account.
@@ -101,7 +120,7 @@ def inject_cart_count():
         sum(i.quantity for i in CartItem.query.filter_by(user_id=session['user_id']).all())
         if session.get('role') == 'customer' else 0
     )
-    return dict(cart_count=count)
+    return dict(cart_count=count, csrf_token=_csrf_token)
 
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
@@ -134,7 +153,7 @@ def register():
     return render_template('register.html')
 
 
-@app.route('/logout')
+@app.route('/logout', methods=['POST'])
 def logout():
     session.clear()
     return redirect('/')
