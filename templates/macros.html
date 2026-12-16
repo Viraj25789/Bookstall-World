@@ -14,6 +14,7 @@
                 <div class="mt-auto">
                     {% if p.stock_quantity > 0 %}
                     <form method="POST" action="/add_to_cart/{{ p.id }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="quantity" value="1">
                         <button class="btn btn-dark btn-sm w-100 rounded-pill" style="font-size:12px;"><i class="bi bi-bag-plus-fill me-1"></i>Add</button>
                     </form>
@@ -53,6 +54,7 @@
                         <p class="fw-bold text-dark mb-0" style="font-size:13px;">Total: <span class="text-gradient">₹{{ bundle.prod_a.price + bundle.prod_b.price }}</span></p>
                     </div>
                     <form method="POST" action="/add_bundle/{{ bundle.prod_a.id }}/{{ bundle.prod_b.id }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                         <button class="btn btn-magic btn-sm rounded-pill" style="font-size:11px;">Add Both</button>
                     </form>
                 </div>
