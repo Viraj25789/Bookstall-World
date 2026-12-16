@@ -123,7 +123,7 @@ The test suite uses an in-memory SQLite database so running tests does not clear
 
 - The recommendation engine is a lightweight heuristic using order co-occurrence, purchase history, category, and popularity signals; it is not a trained machine-learning recommender.
 - This is a portfolio/demo application, not a production commerce platform.
-- Add CSRF protection to all state-changing forms before public deployment.
+- Session-bound CSRF tokens are checked on POST requests, including login, registration, cart, checkout, admin actions, and logout. Keep state-changing actions on POST and include the token in every new form.
 - Use database migrations for schema changes and review transaction/locking behavior for concurrent checkout.
 - Configure database backups, HTTPS, monitoring, and rate limits before handling real users or payments.
 - Payment processing is not integrated; placing an order is a demonstration checkout flow.
