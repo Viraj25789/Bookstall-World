@@ -81,12 +81,12 @@ def setup():
     db_url = _get_database_url()
     if not db_url:
         return ('❌ POSTGRES_URL not set. Go to Vercel dashboard → Storage → Create Database → Postgres, then redeploy.'), 500
+    admin_password = os.environ.get('INITIAL_ADMIN_PASSWORD')
+    if not admin_password or len(admin_password) < 12:
+        return 'Set INITIAL_ADMIN_PASSWORD to a value of at least 12 characters, then retry setup.', 400
     try:
         with app.app_context():
             db.create_all()
-            admin_password = os.environ.get('INITIAL_ADMIN_PASSWORD')
-            if not admin_password or len(admin_password) < 12:
-                return 'Set INITIAL_ADMIN_PASSWORD to a value of at least 12 characters, then retry setup.', 400
             setup_store(admin_password=admin_password)
         return 'Database ready. Sign in with the admin account and the password configured in INITIAL_ADMIN_PASSWORD.', 200
     except Exception:
@@ -129,6 +129,7 @@ def register():
             flash('Registration successful! Please login.')
             return redirect('/login')
         except Exception:
+            db.session.rollback()
             flash('Username already exists.')
     return render_template('register.html')
 
