@@ -66,7 +66,7 @@ Open http://127.0.0.1:5000. For local development, the app uses a SQLite databas
 
 ## Deploying to Render with PostgreSQL
 
-A Render Free web service has been created for this repository. Its initial build and Gunicorn startup have been checked, but the public homepage is not ready until the PostgreSQL connection and one-time setup are completed.
+The application is deployed as a Render Free web service backed by PostgreSQL. The service is currently live, and the initial administrator setup and customer/admin workflows have been verified.
 
 Render service: https://dashboard.render.com/web/srv-dchc27vlot8c73ak0eq0
 
@@ -91,7 +91,7 @@ Add these environment variables in the Render dashboard. Keep all secret values 
 
 After saving the variables and waiting for the new deployment to finish, open `/setup?token=YOUR_SETUP_TOKEN` once. Continue only after it returns HTTP 200. This creates the database tables and the initial `admin` account. Keep the setup token private and remove it from the service environment after initialization.
 
-The current Render deployment is not marked live until the database setup and customer/admin workflows have been verified.
+The current Render service is live. Recheck the live URL after any future deployment and keep the setup token removed after initialization.
 
 ## Deploying to Vercel with PostgreSQL
 
